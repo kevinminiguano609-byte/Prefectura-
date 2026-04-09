@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Equipos y Funcionarios</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- SheetJS para Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- jsPDF para PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-pc-display me-2"></i>
+                <strong>Gestión de Equipos</strong>
+            </a>
+            <span class="navbar-text text-white-50">
+                Sistema de Registro Institucional
+            </span>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Alertas -->
+        <div id="alertContainer"></div>
+
+        <div class="row g-4">
+            <!-- Formulario de Registro -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom-0 pt-4">
+                        <h5 class="card-title mb-0 text-primary">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Nuevo Registro
+                        </h5>
+                        <p class="text-muted small mb-0 mt-1">Complete todos los campos obligatorios</p>
+                    </div>
+                    <div class="card-body">
+                        <form id="registroForm" novalidate>
+                            <!-- Número de Cajetín -->
+                            <div class="mb-3">
+                                <label for="cajetin" class="form-label fw-semibold">
+                                    Número de Cajetín <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-hdd-rack"></i></span>
+                                    <input type="text" class="form-control" id="cajetin" name="cajetin" 
+                                           placeholder="Ej: CJ-001" required>
+                                </div>
+                                <div class="invalid-feedback">Ingrese el número de cajetín</div>
+                            </div>
+
+                            <!-- Dirección IP -->
+                            <div class="mb-3">
+                                <label for="ip" class="form-label fw-semibold">
+                                    Dirección IP <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                                    <input type="text" class="form-control" id="ip" name="ip" 
+                                           placeholder="Ej: 192.168.1.100" required
+                                           pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$">
+                                </div>
+                                <div class="invalid-feedback">Ingrese una dirección IP válida</div>
+                            </div>
+
+                            <!-- Dirección MAC -->
+                            <div class="mb-3">
+                                <label for="mac" class="form-label fw-semibold">
+                                    Dirección MAC <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-ethernet"></i></span>
+                                    <input type="text" class="form-control" id="mac" name="mac" 
+                                           placeholder="Ej: AA:BB:CC:DD:EE:FF" required
+                                           pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$">
+                                </div>
+                                <div class="form-text text-muted small">Formato: AA:BB:CC:DD:EE:FF o AA-BB-CC-DD-EE-FF</div>
+                                <div class="invalid-feedback">Ingrese una dirección MAC válida</div>
+                            </div>
+
+                            <!-- Nombre -->
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label fw-semibold">
+                                    Nombre <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="nombre" name="nombre" 
+                                           placeholder="Nombre del funcionario" required>
+                                </div>
+                                <div class="invalid-feedback">Ingrese el nombre del funcionario</div>
+                            </div>
+
+                            <!-- Apellido -->
+                            <div class="mb-3">
+                                <label for="apellido" class="form-label fw-semibold">
+                                    Apellido <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="apellido" name="apellido" 
+                                           placeholder="Apellido del funcionario" required>
+                                </div>
+                                <div class="invalid-feedback">Ingrese el apellido del funcionario</div>
+                            </div>
+
+                            <!-- Cargo -->
+                            <div class="mb-4">
+                                <label for="cargo" class="form-label fw-semibold">
+                                    Cargo <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-briefcase"></i></span>
+                                    <input type="text" class="form-control" id="cargo" name="cargo" 
+                                           placeholder="Cargo del funcionario" required>
+                                </div>
+                                <div class="invalid-feedback">Ingrese el cargo del funcionario</div>
+                            </div>
+
+                            <!-- Botón Guardar -->
+                            <button type="submit" class="btn btn-primary w-100 btn-lg" id="btnGuardar">
+                                <i class="bi bi-save me-2"></i>
+                                Guardar Registro
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Estadísticas Rápidas -->
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-3">Resumen</h6>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="stat-card p-2 rounded bg-light">
+                                    <div class="stat-number text-primary fw-bold" id="totalRegistros">0</div>
+                                    <div class="stat-label small text-muted">Registros</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-card p-2 rounded bg-light">
+                                    <div class="stat-number text-success fw-bold" id="totalCajetines">0</div>
+                                    <div class="stat-label small text-muted">Cajetines</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Registros -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom-0 pt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h5 class="card-title mb-0 text-primary">
+                                <i class="bi bi-table me-2"></i>
+                                Registros Guardados
+                            </h5>
+                            <p class="text-muted small mb-0 mt-1">Listado de equipos y funcionarios</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success btn-sm" id="btnExportarExcel">
+                                <i class="bi bi-file-earmark-excel me-1"></i>
+                                Exportar Excel
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="btnExportarPDF">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>
+                                Exportar PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Buscador -->
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="buscador" 
+                                       placeholder="Buscar por cajetín, IP, MAC, nombre, apellido o cargo...">
+                            </div>
+                        </div>
+
+                        <!-- Tabla -->
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle" id="tablaRegistros">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Cajetín</th>
+                                        <th>IP</th>
+                                        <th>MAC</th>
+                                        <th>Nombre</th>
+                                        <th>Apellido</th>
+                                        <th>Cargo</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyRegistros">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            No hay registros guardados
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-5 text-center text-muted small">
+            <hr>
+            <p class="mb-0">
+                <i class="bi bi-shield-check me-1"></i>
+                Sistema de Gestión de Equipos y Funcionarios &copy; 2024
+            </p>
+            <p class="mb-0">Desarrollado para reemplazo de registros en Excel</p>
+        </footer>
+    </div>
+
+    <!-- Modal de Edición -->
+    <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Editar Registro
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditar" novalidate>
+                        <input type="hidden" id="editId">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Número de Cajetín</label>
+                            <input type="text" class="form-control" id="editCajetin" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dirección IP</label>
+                            <input type="text" class="form-control" id="editIp" required 
+                                   pattern="^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dirección MAC</label>
+                            <input type="text" class="form-control" id="editMac" required
+                                   pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nombre</label>
+                            <input type="text" class="form-control" id="editNombre" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Apellido</label>
+                            <input type="text" class="form-control" id="editApellido" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Cargo</label>
+                            <input type="text" class="form-control" id="editCargo" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnActualizar">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación Eliminar -->
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Confirmar
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">¿Está seguro de eliminar este registro?</p>
+                    <p class="text-muted small mb-0">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnConfirmarEliminar">
+                        <i class="bi bi-trash me-1"></i>
+                        Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
